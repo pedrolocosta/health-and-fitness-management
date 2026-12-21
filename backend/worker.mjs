@@ -1,5 +1,5 @@
 const STRAVA = 'https://www.strava.com';
-const SCOPES = 'read,activity:read_all';
+const SCOPES = 'read,activity:read';
 const noCache = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
 class ApiError extends Error { constructor(status, message) { super(message); this.status = status; } }
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), { status, headers: { ...noCache, 'Content-Type': 'application/json; charset=utf-8', ...extra } });
@@ -65,8 +65,14 @@ async function getToken(env) {
     return t.access_token;
   } finally { await env.AUTH_DB.prepare('UPDATE strava_auth SET refresh_lock=NULL, refresh_lock_until=0 WHERE id=1 AND refresh_lock=?').bind(lock).run(); }
 }
-const fields = ['id','sport_type','type','start_date','start_date_local','timezone','distance','moving_time','elapsed_time','total_elevation_gain','average_speed','max_speed','has_heartrate','average_heartrate','max_heartrate','average_cadence','average_watts','kilojoules','trainer','manual','private','visibility'];
-export function selectFields(activity) { return Object.fromEntries(fields.filter(key => Object.hasOwn(activity, key)).map(key => [key, activity[key]])); }
+const runTypes = new Set(['Run', 'TrailRun', 'VirtualRun']);
+const runType = activity => activity?.sport_type ?? activity?.type;
+const fields = ['id', 'start_date', 'distance', 'moving_time'];
+export function selectFields(activity) {
+  const result = Object.fromEntries(fields.filter(key => Object.hasOwn(activity, key)).map(key => [key, activity[key]]));
+  if (runType(activity) !== undefined) result.sport_type = runType(activity);
+  return result;
+}
 function bounded(value, fallback, max) {
   if (value === null) return fallback;
   if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > max) throw new ApiError(400, 'Invalid pagination parameter.');
@@ -82,7 +88,10 @@ async function activities(url, env) {
   if (!out.ok) throw new ApiError(502, 'Strava activities unavailable.');
   const data = await out.json();
   if (!Array.isArray(data)) throw new ApiError(502, 'Unexpected activity response.');
-  return json({ source: 'strava', extracted_at: new Date().toISOString(), page, per_page: perPage, count: data.length, activities: data.map(selectFields) }, 200, url.searchParams.get('download') === '1' ? {'Content-Disposition': `attachment; filename="strava-activities-${page}.json"`} : {});
+  const runs = data.filter(activity => runTypes.has(runType(activity))).map(selectFields);
+  // Strava can return short upstream pages. A page without runs may still have a next page.
+  const nextPage = data.length && page < 1000 ? page + 1 : null;
+  return json({ source: 'strava', extracted_at: new Date().toISOString(), page, per_page: perPage, count: runs.length, upstream_count: data.length, next_page: nextPage, activities: runs }, 200, url.searchParams.get('download') === '1' ? {'Content-Disposition': `attachment; filename="strava-runs-${page}.json"`} : {});
 }
 
 export default { async fetch(request, env) {
@@ -94,7 +103,7 @@ export default { async fetch(request, env) {
     if (request.method !== 'GET') return json({error:'Method not allowed.'}, 405, {Allow:'GET'});
     if (url.pathname === '/') {
       const connected = !!await env.AUTH_DB.prepare('SELECT id FROM strava_auth WHERE id=1').first();
-      return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Health &amp; Fitness — private integration</title><h1>Running data</h1><p>Strava: ${connected ? 'Connected (authorization stored)' : 'Not connected'}</p><p><a href="/oauth/start">${connected ? 'Reconnect' : 'Connect Strava'}</a></p>${connected ? '<p><a href="/api/activities?download=1">Export activity data (first 100 records)</a></p>' : ''}<p>Private, read-only access. No activity modifications.</p></html>`, {headers:{...noCache,'Content-Type':'text/html; charset=utf-8'}});
+      return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Health &amp; Fitness — private integration</title><h1>Running data</h1><p>Strava: ${connected ? 'Connected (authorization stored)' : 'Not connected'}</p><p><a href="/oauth/start">${connected ? 'Reconnect' : 'Connect Strava'}</a></p>${connected ? '<p><a href="/api/activities?download=1">Export runs (first activity page)</a></p>' : ''}<p>Private, read-only access. No activity modifications.</p></html>`, {headers:{...noCache,'Content-Type':'text/html; charset=utf-8'}});
     }
     if (url.pathname === '/oauth/start') {
       const state = random();
@@ -107,7 +116,7 @@ export default { async fetch(request, env) {
       if (!state || !saved || !equals(state, saved)) throw new ApiError(400, 'Invalid or expired authorization state. Start again.');
       const code = url.searchParams.get('code');
       const scopes = (url.searchParams.get('scope') || '').split(/[ ,]+/);
-      if (!code || !scopes.includes('activity:read_all') || !scopes.includes('read')) return json({error:'Required read-only permissions were not granted. Start again.'}, 400, {'Set-Cookie':cookie('',0)});
+      if (!code || !scopes.includes('activity:read') || !scopes.includes('read')) return json({error:'Required read-only permissions were not granted. Start again.'}, 400, {'Set-Cookie':cookie('',0)});
       const t = await tokenRequest(env, { grant_type:'authorization_code', code });
       if (!Number.isSafeInteger(t.athlete?.id)) throw new ApiError(502, 'Unexpected athlete identity.');
       if (env.STRAVA_ATHLETE_ID && String(t.athlete.id) !== env.STRAVA_ATHLETE_ID) throw new ApiError(403, 'Unexpected athlete account.');
