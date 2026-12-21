@@ -3,27 +3,28 @@
 A mobile-first, installable Progressive Web App for calisthenics training and a future longitudinal Data Science portfolio project.
 
 ## Features
-- Workout A — muscle-up: explosive pulls, assisted transitions, Bulgarian split squats.
-- Workout B — handstand: wall handstands, pike push-ups, assisted pistol squats.
-- Workout C — strength: straight-bar dips, tempo push-ups, single-leg glute bridges.
+- Current focus: reach 10 strict pull-ups, with two weekly dip sessions for maintenance.
+- Monday: four sets of strict pull-ups and two sets of dips; Wednesday: three lighter pull-up sets and scapular pull-ups; Friday: four sets of strict pull-ups and two sets of dips.
+- Self-paced progression across four stages, starting with 30 strict pull-ups per week. Advance only with controlled repetitions, at least two reps in reserve and good recovery. No deadline.
+- Prior muscle-up, handstand and general strength sessions remain in history.
 - Per-set logging, completion tracking, technique notes and Sunday run checklist.
-- Four strength and skill assessment metrics, progress charts, eight-week targets and history.
+- Pull-up progress and optional dip assessments, stage targets, weekly strict-rep totals, and historical assessments.
 - Local JSON export and restore, offline support, iPhone Home Screen installation.
 
 ## Baseline
 | Metric | Initial baseline | Initial target |
 |---|---:|---:|
-| Strict pull-ups | 7 | 12 |
-| Dips | 11 | 15 |
-| Push-ups | 15 | 25 |
-| Wall handstand (seconds) | 20 | 45 |
+| Strict pull-ups | 7 | 10 |
+| Dips | 11 | Maintenance |
+| Push-ups | 15 | Paused |
+| Wall handstand (seconds) | 20 | Paused |
 
 The baseline is a seed assessment, not a logged workout. Goals are provisional and progression depends on technique, comfort and recovery rather than hard deadlines.
 
 ## Run and deploy
 To test locally, run `python -m http.server 8000` from the repository root and visit `http://localhost:8000`.
 
-To deploy on Cloudflare Pages: in the Cloudflare dashboard choose **Workers & Pages → Create → Pages → Connect to Git**, select `pedrolocosta/calisthenics-progress` and branch `main`, set **Framework preset: None**, leave **Build command** blank, and use the repository root (`/`) as the output directory. After deployment, open the HTTPS website in iPhone Safari → Share → Add to Home Screen.
+To deploy on Cloudflare Pages: in the Cloudflare dashboard choose **Workers & Pages → Create → Pages → Connect to Git**, select `pedrolocosta/health-and-fitness-management` and branch `main`, set **Framework preset: None**, leave **Build command** blank, and use the repository root (`/`) as the output directory. After deployment, open the HTTPS website in iPhone Safari → Share → Add to Home Screen.
 
 ## Privacy and limitations
 The application stores data in browser `localStorage`. It does not sync across devices. Clearing website/app data may delete records; export backups regularly. Do not commit workout backups or sensitive health data to this public repository. This is a personal training tracker, not medical guidance.
