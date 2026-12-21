@@ -4,7 +4,10 @@ A mobile-first, installable Progressive Web App for calisthenics training and a 
 
 ## Features
 - Current focus: reach 10 strict pull-ups, with two weekly dip sessions for maintenance.
-- Monday: four sets of strict pull-ups and two sets of dips; Wednesday: three lighter pull-up sets and scapular pull-ups; Friday: four sets of strict pull-ups and two sets of dips.
+- Monday: four sets of strict pull-ups, two sets of dips, and two sets of bodyweight split squats (six per leg at Stage 1).
+- Wednesday: three lighter pull-up sets, scapular pull-ups, and two sets of supported single-leg calf raises (eight per leg at Stage 1).
+- Friday: four sets of strict pull-ups, two sets of dips, and two sets of dead bugs (six per side at Stage 1). Low-fatigue core work before the Sunday run.
+- Running support exercises follow moderate, self-paced progression; reduce or skip them if recovery or running quality suffers. See [running economy meta-analysis](https://pubmed.ncbi.nlm.nih.gov/38165636/) and [University of Iowa runner strength guidance](https://uihc.org/health-topics/running-smart-injury-free-miles).
 - Self-paced progression across four stages, starting with 30 strict pull-ups per week. Advance only with controlled repetitions, at least two reps in reserve and good recovery. No deadline.
 - Prior muscle-up, handstand and general strength sessions remain in history.
 - Per-set logging, completion tracking, technique notes and Sunday run checklist.
