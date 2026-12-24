@@ -1,0 +1,8 @@
+wrangler.toml
+.dev.vars*
+.env*
+.wrangler/
+node_modules/
+*.db
+*.sqlite*
+strava-activities-*.json
