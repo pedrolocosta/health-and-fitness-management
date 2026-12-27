@@ -1,0 +1,17 @@
+# Copy to wrangler.toml in a PRIVATE local checkout; replace placeholders.
+name = "health-fitness-api"
+main = "worker.mjs"
+compatibility_date = "2026-12-21"
+workers_dev = true
+preview_urls = false
+keep_vars = true
+
+[[d1_databases]]
+binding = "AUTH_DB"
+database_name = "health-fitness-auth"
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Set all account-specific variables in the Worker dashboard, not in Git.
+# STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET (secret), STRAVA_REDIRECT_URI,
+# ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAIL, optional STRAVA_ATHLETE_ID.
